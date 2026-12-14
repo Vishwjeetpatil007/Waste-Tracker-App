@@ -1,0 +1,83 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && userDoc().data.role == 'admin';
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Users collection:
+    // - Public sign-up can ONLY create a 'resident' profile for their own uid.
+    // - Users cannot elevate their own role to 'admin'.
+    // - Admins can read user profiles to review reporter info.
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+
+      allow create: if isOwner(userId)
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'role', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.role == 'resident'
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.email is string;
+
+      allow update: if false; // Promote admins only via Firebase Console or Admin SDK
+      allow delete: if false;
+    }
+
+    // Complaints collection:
+    // - Residents can create complaints ONLY for themselves with status == 'Submitted'.
+    // - Residents can read ONLY their own complaints.
+    // - Admins can read ALL complaints and update status + timeline atomically.
+    match /complaints/{complaintId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.residentId == request.auth.uid);
+
+      allow create: if isSignedIn()
+        && !isAdmin()
+        && request.resource.data.residentId == request.auth.uid
+        && request.resource.data.status == 'Submitted'
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 4
+        && request.resource.data.title.size() <= 120
+        && request.resource.data.address is string
+        && request.resource.data.address.size() >= 4
+        && request.resource.data.address.size() <= 240
+        && request.resource.data.photoUrl is string
+        && request.resource.data.photoUrl.size() > 0
+        && request.resource.data.timeline is list
+        && request.resource.data.timeline.size() == 1
+        && request.resource.data.timeline[0].status == 'Submitted';
+
+      allow update: if isAdmin()
+        && request.resource.data.residentId == resource.data.residentId
+        && request.resource.data.title == resource.data.title
+        && request.resource.data.address == resource.data.address
+        && request.resource.data.photoUrl == resource.data.photoUrl
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.status in ['Submitted', 'In Progress', 'Resolved']
+        && (
+          (resource.data.status == 'Submitted' && request.resource.data.status in ['In Progress', 'Resolved']) ||
+          (resource.data.status == 'In Progress' && request.resource.data.status == 'Resolved')
+        )
+        && request.resource.data.timeline is list
+        && request.resource.data.timeline.size() == resource.data.timeline.size() + 1;
+
+      allow delete: if false;
+    }
+  }
+}

@@ -1,0 +1,30 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    function isValidWastePhoto() {
+      return request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType in ['image/jpeg', 'image/png', 'image/webp'];
+    }
+
+    // Complaint photos path: complaints/{residentUid}/{complaintId}/{fileName}
+    // - Residents can upload (<= 5 MB, JPG/PNG/WebP) and read ONLY their own folder.
+    // - Admins can read ALL complaint photos.
+    match /complaints/{residentUid}/{complaintId}/{fileName} {
+      allow read: if isAdmin() || (isSignedIn() && request.auth.uid == residentUid);
+      allow create: if isSignedIn()
+        && request.auth.uid == residentUid
+        && isValidWastePhoto();
+      allow update, delete: if false;
+    }
+  }
+}
