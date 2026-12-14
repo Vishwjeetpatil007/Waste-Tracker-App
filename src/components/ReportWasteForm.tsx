@@ -109,35 +109,55 @@ export function ReportWasteForm({
     }
 
     setGpsLoading(true);
+
+    const onSuccess = (position: GeolocationPosition) => {
+      setGps({
+        latitude: Number(position.coords.latitude.toFixed(6)),
+        longitude: Number(position.coords.longitude.toFixed(6)),
+        accuracy: Math.round(position.coords.accuracy),
+      });
+      setGpsLoading(false);
+      setGpsMessage({
+        type: 'info',
+        text: 'GPS coordinates attached. Your typed address remains the primary location label.',
+      });
+    };
+
+    const showFailure = (geoError: GeolocationPositionError) => {
+      setGpsLoading(false);
+      let reason = 'Location could not be determined right now.';
+      if (geoError.code === geoError.PERMISSION_DENIED) {
+        reason = 'Location permission was denied.';
+      } else if (geoError.code === geoError.POSITION_UNAVAILABLE) {
+        reason = 'Location information is currently unavailable.';
+      } else if (geoError.code === geoError.TIMEOUT) {
+        reason = 'Location request timed out.';
+      }
+      setGpsMessage({
+        type: 'warning',
+        text: `${reason} No problem — you can still submit using your typed address above.`,
+      });
+    };
+
     navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setGps({
-          latitude: Number(position.coords.latitude.toFixed(6)),
-          longitude: Number(position.coords.longitude.toFixed(6)),
-          accuracy: Math.round(position.coords.accuracy),
-        });
-        setGpsLoading(false);
-        setGpsMessage({
-          type: 'info',
-          text: 'GPS coordinates attached. Your typed address remains the primary location label.',
-        });
-      },
+      onSuccess,
       (geoError) => {
-        setGpsLoading(false);
-        let reason = 'Location could not be determined right now.';
-        if (geoError.code === geoError.PERMISSION_DENIED) {
-          reason = 'Location permission was denied.';
-        } else if (geoError.code === geoError.POSITION_UNAVAILABLE) {
-          reason = 'Location information is currently unavailable.';
-        } else if (geoError.code === geoError.TIMEOUT) {
-          reason = 'Location request timed out.';
+        // On mobile indoors, high-accuracy satellite GPS often times out;
+        // fall back to network/Wi-Fi location before reporting failure.
+        if (
+          geoError.code === geoError.TIMEOUT ||
+          geoError.code === geoError.POSITION_UNAVAILABLE
+        ) {
+          navigator.geolocation.getCurrentPosition(
+            onSuccess,
+            showFailure,
+            { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 }
+          );
+          return;
         }
-        setGpsMessage({
-          type: 'warning',
-          text: `${reason} No problem — you can still submit using your typed address above.`,
-        });
+        showFailure(geoError);
       },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }
     );
   };
 
