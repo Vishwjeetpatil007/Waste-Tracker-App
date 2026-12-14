@@ -135,7 +135,7 @@ export default function App() {
       : null;
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-slate-900">
+    <div className="min-h-screen flex flex-col bg-white text-slate-900 overflow-x-hidden">
       <Navbar
         currentRoute={route}
         user={user}

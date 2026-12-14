@@ -65,7 +65,7 @@ export function AdminDashboard({
         <button
           type="button"
           onClick={() => setStatusFilter('All')}
-          className={`text-left py-5 pr-4 border-b lg:border-b-0 border-r border-slate-200 transition-colors cursor-pointer ${
+          className={`text-left py-5 px-3 sm:px-4 lg:px-6 border-b lg:border-b-0 border-r border-slate-200 transition-colors cursor-pointer ${
             statusFilter === 'All' ? 'bg-slate-50/90' : 'hover:bg-slate-50/50'
           }`}
         >
@@ -78,7 +78,7 @@ export function AdminDashboard({
         <button
           type="button"
           onClick={() => setStatusFilter('Submitted')}
-          className={`text-left py-5 pl-4 lg:px-6 border-b lg:border-b-0 lg:border-r border-slate-200 transition-colors cursor-pointer ${
+          className={`text-left py-5 px-3 sm:px-4 lg:px-6 border-b lg:border-b-0 lg:border-r border-slate-200 transition-colors cursor-pointer ${
             statusFilter === 'Submitted' ? 'bg-amber-50/60' : 'hover:bg-slate-50/50'
           }`}
         >
@@ -91,7 +91,7 @@ export function AdminDashboard({
         <button
           type="button"
           onClick={() => setStatusFilter('In Progress')}
-          className={`text-left py-5 pr-4 lg:px-6 border-r border-slate-200 transition-colors cursor-pointer ${
+          className={`text-left py-5 px-3 sm:px-4 lg:px-6 border-r border-slate-200 transition-colors cursor-pointer ${
             statusFilter === 'In Progress' ? 'bg-blue-50/60' : 'hover:bg-slate-50/50'
           }`}
         >
@@ -104,7 +104,7 @@ export function AdminDashboard({
         <button
           type="button"
           onClick={() => setStatusFilter('Resolved')}
-          className={`text-left py-5 pl-4 lg:pl-6 transition-colors cursor-pointer ${
+          className={`text-left py-5 px-3 sm:px-4 lg:px-6 transition-colors cursor-pointer ${
             statusFilter === 'Resolved' ? 'bg-emerald-50/60' : 'hover:bg-slate-50/50'
           }`}
         >

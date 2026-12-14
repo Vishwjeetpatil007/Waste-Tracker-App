@@ -33,7 +33,7 @@ export function Navbar({ currentRoute, user, onNavigate, onSignOut }: NavbarProp
     <>
       {/* Desktop & Mobile Top Navigation Bar (Strict 3-Zone Contract) */}
       <header className="sticky top-0 z-30 h-14 md:h-16 bg-white/95 backdrop-blur-sm border-b border-slate-200">
-        <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-8">
+        <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-3 sm:gap-8">
           {/* Zone 1: Single-element Brand Wordmark */}
           <button
             type="button"

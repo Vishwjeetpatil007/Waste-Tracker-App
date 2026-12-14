@@ -42,11 +42,11 @@ export function HomeView({ user, onNavigate }: HomeViewProps) {
               complaint ID and follow dated updates as municipal crews dispatch and clear the site.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-4">
+            <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 sm:gap-4">
               <button
                 type="button"
                 onClick={handlePrimaryCta}
-                className="min-h-[48px] px-6 py-3 bg-forest-900 hover:bg-forest-800 text-white text-sm font-semibold rounded-lg transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
+                className="w-full sm:w-auto min-h-[48px] px-6 py-3 bg-forest-900 hover:bg-forest-800 text-white text-sm font-semibold rounded-lg transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <span>{primaryCtaLabel}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -56,7 +56,7 @@ export function HomeView({ user, onNavigate }: HomeViewProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate('auth-resident-login')}
-                  className="min-h-[48px] px-5 py-3 bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="w-full sm:w-auto min-h-[48px] px-5 py-3 bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   Resident Sign In
                 </button>
@@ -66,7 +66,7 @@ export function HomeView({ user, onNavigate }: HomeViewProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate('resident-dashboard')}
-                  className="min-h-[48px] px-5 py-3 bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="w-full sm:w-auto min-h-[48px] px-5 py-3 bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   View My Complaints
                 </button>

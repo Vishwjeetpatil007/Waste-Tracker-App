@@ -99,7 +99,7 @@ export function ComplaintDetailView({
               Submitted {formatDateTime(complaint.createdAt)}
             </span>
           </div>
-          <h1 className="mt-2 font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+          <h1 className="mt-2 font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 break-words">
             {complaint.title}
           </h1>
         </div>
@@ -127,7 +127,7 @@ export function ComplaintDetailView({
               <h2 className="text-xs font-semibold text-slate-500">Location &amp; Address</h2>
               <p className="mt-1.5 text-base font-medium text-slate-900 flex items-start gap-2">
                 <MapPin className="w-4 h-4 text-forest-800 mt-1 shrink-0" aria-hidden="true" />
-                <span>{complaint.address}</span>
+                <span className="break-words min-w-0">{complaint.address}</span>
               </p>
 
               {complaint.gps && (
@@ -158,11 +158,11 @@ export function ComplaintDetailView({
             {isAdmin && (
               <div className="pt-5 border-t border-slate-200">
                 <h2 className="text-xs font-semibold text-slate-500">Reported By</h2>
-                <p className="mt-1.5 text-sm text-slate-800 flex items-center gap-2">
+                <p className="mt-1.5 text-sm text-slate-800 flex flex-wrap items-center gap-x-2 gap-y-1">
                   <User className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
                   <span className="font-medium">{complaint.residentName}</span>
                   <span className="text-slate-400" aria-hidden="true">·</span>
-                  <span className="text-slate-600">{complaint.residentEmail}</span>
+                  <span className="text-slate-600 break-all">{complaint.residentEmail}</span>
                 </p>
               </div>
             )}
